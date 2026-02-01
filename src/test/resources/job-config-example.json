@@ -1,0 +1,87 @@
+{
+  "jobName": "daily_statement_job",
+  "enabled": true,
+  "shard": {
+    "type": "daily",
+    "total": 1
+  },
+  "parallelism": 1,
+  "truncatePerDay": true,
+  "steps": [
+    {
+      "name": "truncatePerDay",
+      "datasource": "bizDatasource",
+      "type": "sql",
+      "args": {
+        "database": "bizDatasource",
+        "sqlKey": "daily_statement_truncate_per_day"
+      },
+      "options": {
+        "isolation": "READ_COMMITTED",
+        "timeout": 21600000,
+        "softTimeout": 30000,
+        "timeout": 30000,
+        "sla": 10000,
+        "maxRetries": 0,
+        "backoff": 0
+      }
+    },
+    {
+      "name": "staging",
+      "type": "sql",
+      "args": {
+        "database": "bizDatasource",
+        "sqlFile": "sql/daily_stmt/stg_load_daily.sql"
+      },
+      "options": {
+        "isolation": "READ_COMMITTED",
+        "timeout": 21600000,
+        "softTimeout": 30000,
+        "timeout": 30000,
+        "sla": 10000,
+        "maxRetries": 0,
+        "backoff": 0
+      }
+    },
+    {
+      "name": "fact",
+      "type": "bean",
+      "args": {
+        "beanName": "FactMergeJob"
+      },
+      "options": {
+        "isolation": "READ_COMMITTED",
+        "timeout": 21600000,
+        "softTimeout": 30000,
+        "timeout": 30000,
+        "sla": 10000,
+        "maxRetries": 0,
+        "backoff": 0
+      }
+    },
+    {
+      "name": "report",
+      "type": "external",
+      "args": {
+        "jobName": "daily_statement_report_job"
+      },
+      "options": {
+        "isolation": "DEFAULT",
+        "timeout": 21600000
+      }
+    }
+  ],
+  "staging": {
+    "loadSql": "sql/daily_stmt/stg_load_hour.sql"
+  },
+  "fact": {
+    "mergeSql": "sql/daily_stmt/fact_merge_day.sql"
+  },
+  "report": {
+    "aggregateSql": "sql/daily_stmt/rpt_aggregate_day.sql"
+  },
+  "dependsOn": [
+    "account_dim",
+    "fx_rate"
+  ]
+}

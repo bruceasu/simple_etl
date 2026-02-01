@@ -1,0 +1,39 @@
+{
+  "name": "daily-pipeline",
+  "nodes": [
+    {
+      "id": "daily_stmt",
+      "type": "java",
+      "action": "runJob",
+      "args": {
+        "job": "daily_stmt"
+      }
+    },
+    {
+      "id": "refund_stmt",
+      "type": "java",
+      "action": "runJob",
+      "args": {
+        "job": "refund_stmt"
+      }
+    },
+    {
+      "id": "recon",
+      "type": "external",
+      "action": "exec",
+      "args": {
+        "cmd": "python3 recon.py ${day}"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "daily_stmt",
+      "to": "refund_stmt"
+    },
+    {
+      "from": "refund_stmt",
+      "to": "recon"
+    }
+  ]
+}

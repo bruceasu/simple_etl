@@ -1,0 +1,26 @@
+spring:
+  application:
+    name=simple-etl:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/yourdb
+    username: youruser
+    password: yourpass
+    hikari:
+      maximum-pool-size: 10
+  main:
+    web-application-type: none
+    banner-mode: off
+    lazy-initialization: true
+
+  jmx:
+    enabled: false
+logging:
+  level:
+    root: INFO
+etl:
+  parallelism: 4
+  max-retries: 5
+  retry-initial-backoff-ms: 500
+  retry-max-backoff-ms: 8000
+  # true = ?????? truncate ?? staging???????
+  rebuild-staging-per-day: true
